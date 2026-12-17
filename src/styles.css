@@ -309,3 +309,56 @@ main { animation: environment-enter 650ms ease-out both; }
 .scene-label:hover { border-color:var(--primary); }
 .company-hero:has(.welcome-dock) { min-height:780px; }
 @media(max-width:700px) { .company-hero:has(.welcome-dock) { min-height:1170px; } }
+
+/* Company universes: an explorable holographic observatory. */
+.universe-intro { padding:30px 5% 35px; }
+.universe-top { display:flex; align-items:center; justify-content:space-between; gap:20px; }
+.universe-top .eyebrow { font-size:7px; }
+.universe-heading { display:flex; align-items:end; justify-content:space-between; gap:50px; margin-top:40px; }
+.universe-heading h1 { font-size:clamp(35px,4.6vw,68px); letter-spacing:-2px; margin:12px 0 0; }
+.universe-heading h1 span { display:inline; color:var(--primary); }
+.universe-heading p { max-width:320px; color:var(--muted-foreground); font-size:13px; line-height:1.8; margin-bottom:5px; }
+.universe-stage { position:relative; height:650px; margin:0 3%; overflow:hidden; border:1px solid var(--border); border-radius:4px; background:var(--background); }
+.universe-canvas { position:absolute; inset:0; }
+.universe-overlay { position:absolute; inset:0; pointer-events:none; background:linear-gradient(90deg,color-mix(in oklch,var(--background) 85%,transparent),transparent 50%),linear-gradient(0deg,color-mix(in oklch,var(--background) 60%,transparent),transparent 20%); }
+.universe-overlay button { pointer-events:auto; }
+.universe-status { position:absolute; top:27px; left:30px; right:30px; display:flex; align-items:center; gap:12px; color:var(--primary); font-size:8px; letter-spacing:2px; }
+.universe-status > span { margin-left:auto; color:var(--muted-foreground); }
+.universe-panel { position:absolute; top:24%; left:35px; width:270px; padding:24px; border:1px solid var(--border); border-left:2px solid var(--primary); background:color-mix(in oklch,var(--background) 75%,transparent); backdrop-filter:blur(12px); }
+.universe-panel h2 { font-size:26px; margin:14px 0; line-height:1.2; }
+.universe-panel p { font-size:11px; line-height:1.9; color:var(--muted-foreground); }
+.universe-tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:20px; }
+.universe-tags span { font-size:7px; padding:6px 8px; border:1px solid var(--border); color:var(--primary); }
+.layer-arrows { display:flex; gap:7px; margin-top:20px; }
+.layer-arrows button,.universe-tools button { width:38px; height:38px; display:flex; align-items:center; justify-content:center; color:var(--foreground); background:color-mix(in oklch,var(--background) 80%,transparent); border:1px solid var(--border); border-radius:3px; }
+.layer-arrows button:hover,.universe-tools button:hover { border-color:var(--primary); color:var(--primary); }
+.universe-crosshair { position:absolute; top:48%; right:13%; color:var(--primary); opacity:.3; font-size:24px; font-weight:300; }
+.universe-tools { position:absolute; right:30px; bottom:57px; display:flex; gap:8px; }
+.universe-hint { position:absolute; bottom:60px; left:35px; display:flex; gap:10px; align-items:center; font-size:9px; color:var(--muted-foreground); }
+.universe-disclaimer { position:absolute; bottom:25px; left:35px; color:var(--muted-foreground); font-size:7px; letter-spacing:1px; }
+.universe-loading { display:flex; justify-content:center; align-items:center; height:100%; font-size:11px; letter-spacing:2px; color:var(--primary); }
+.universe-navigation { margin:0 3%; padding:25px 0 30px; }
+.navigation-caption { display:flex; justify-content:space-between; margin-bottom:17px; }
+.universe-layer-buttons { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.universe-layer-buttons button { text-align:left; display:flex; align-items:center; gap:15px; color:var(--muted-foreground); padding:22px; border:1px solid var(--border); background:var(--card); border-radius:3px; }
+.universe-layer-buttons button > span { font-size:9px; color:var(--primary); }
+.universe-layer-buttons strong { font-weight:450; font-size:12px; }
+.universe-layer-buttons svg { margin-left:auto; flex-shrink:0; }
+.universe-layer-buttons button[aria-pressed=true] { color:var(--primary); border-color:var(--primary); background:var(--glow); }
+.universe-layer-buttons button:hover { border-color:var(--primary); }
+.universe-welcome { padding:0 5%; }
+.universe-welcome .welcome-dock { margin:0 0 30px; }
+.universe-statement { padding:55px 5%; border-top:1px solid var(--border); display:grid; grid-template-columns:1fr 1fr; gap:0 60px; }
+.universe-statement .eyebrow { grid-column:1 / -1; }
+.universe-statement h2 { font-size:38px; grid-row:span 2; }
+.universe-statement p { font-size:13px; line-height:1.9; color:var(--muted-foreground); margin-top:22px; }
+.universe-stage:fullscreen { margin:0; border:0; border-radius:0; width:100%; height:100%; }
+@media(min-width:1100px) { .universe-canvas { left:15%; } }
+@media(max-width:900px) { .universe-panel { width:235px; left:22px; padding:19px; } .universe-heading { gap:25px; } .universe-heading p { font-size:11px; max-width:240px; } .universe-layer-buttons button { padding:17px 12px; gap:9px; } .universe-layer-buttons strong { font-size:10px; } }
+@media(max-width:700px) {
+ .universe-intro { padding:24px 6%; } .universe-top .eyebrow { display:none; } .universe-heading { display:block; margin-top:30px; } .universe-heading h1 { font-size:35px; letter-spacing:-1.5px; } .universe-heading p { max-width:330px; font-size:12px; margin-top:17px; }
+ .universe-stage { height:800px; margin:0 4%; } .universe-canvas { top:35px; bottom:275px; } .universe-overlay { background:linear-gradient(0deg,var(--background),transparent 70%); } .universe-panel { left:18px; right:18px; top:auto; bottom:110px; width:auto; padding:18px; } .universe-panel h2 { font-size:24px; } .universe-panel p { font-size:11px; } .universe-tags { margin-top:12px; } .layer-arrows { position:absolute; right:15px; top:12px; } .layer-arrows button { width:30px; height:30px; } .universe-panel .micro-label { font-size:6px; } .universe-panel h2 { padding-right:20px; }
+ .universe-status { left:18px; right:18px; top:20px; font-size:6px; letter-spacing:1px; } .universe-hint { left:18px; bottom:78px; font-size:7px; } .universe-tools { right:18px; bottom:25px; gap:5px; } .universe-tools button { width:34px; height:34px; } .universe-disclaimer { left:18px; bottom:27px; max-width:190px; font-size:6px; line-height:1.6; } .universe-crosshair { top:30%; }
+ .universe-navigation { margin:0 4%; } .navigation-caption .micro-label { display:none; } .universe-layer-buttons { grid-template-columns:1fr; gap:8px; } .universe-layer-buttons button { padding:17px; } .universe-layer-buttons strong { font-size:12px; } .universe-welcome .welcome-dock { margin-top:0; }
+ .universe-statement { padding:40px 6%; grid-template-columns:1fr; gap:8px; } .universe-statement h2 { font-size:32px; margin-bottom:0; } .universe-statement p { margin-top:0; }
+}

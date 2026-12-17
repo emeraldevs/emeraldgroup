@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { Company } from '@/components/emerald/company';
-export const Route = createFileRoute('/systems')({ head: () => ({ meta: [
+export const Route = createFileRoute('/systems')({ validateSearch: (search: Record<string, unknown>): { layer?: string } => typeof search['layer'] === 'string' ? { layer: search['layer'] } : {}, head: () => ({ meta: [
   { title: 'Emerald Systems — Software Engineering | Emerald Group' },
   { name: 'description', content: 'Software engineering, enterprise systems, digital platforms and custom technology solutions.' },
   { property: 'og:title', content: 'Emerald Systems — Software Engineering' },
