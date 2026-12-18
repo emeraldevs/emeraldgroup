@@ -19,7 +19,7 @@ function Index() {
     <section className="hero">
       <div className="hero-topline"><span className="eyebrow"><i className="status-dot"/>{t.identity}</span><span className="hero-index">01 / 03</span></div>
       <ClientOnly fallback={<div className="scene-fallback"/>}><Suspense fallback={<div className="scene-fallback"/>}><Scene /></Suspense></ClientOnly>
-      <div className="hero-copy"><span className="micro-label">{t.eyebrow}</span><h1><span>{t.headline[0]}</span><span className="hero-accent">{t.headline[1]}</span></h1><p>{t.description}</p>
+      <div className="hero-copy"><span className="micro-label">{t.eyebrow}</span><h1><span>{t.headline[0]}</span><span className="hero-accent">{t.headline[1]}</span></h1><p>{t.description}</p><p className="hero-experience">{t.experience}</p>
       <div className="hero-links"><a href="#ecosystem" className="primary-button">{t.explore}<ArrowUpRight size={17}/></a><a href="#vision" className="text-button">{t.discover}<ArrowRight size={16}/></a></div></div>
       <Link to="/health" className="scene-label label-health"><span className="label-dot"/><span>EMERALD HEALTH<small>{t.healthLabel}</small></span><Plus size={12}/></Link>
       <Link to="/systems" className="scene-label label-systems"><span className="label-dot"/><span>EMERALD SYSTEMS<small>{t.systemsLabel}</small></span><Plus size={12}/></Link>

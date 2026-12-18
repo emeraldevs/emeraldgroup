@@ -217,6 +217,7 @@ h1 { font-family:var(--font-display); font-size:clamp(40px, 5.25vw, 81px); font-
 h1 > span { display:block; }
 .hero-accent { color:var(--primary); }
 .hero-copy p { color:var(--muted-foreground); max-width:400px; font-size:13px; line-height:1.9; margin:0 0 28px; }
+.hero-copy .hero-experience { color:var(--foreground); font-size:11px; line-height:1.6; margin:-14px 0 28px; padding-left:12px; border-left:2px solid var(--primary); letter-spacing:.2px; }
 .hero-links { display:flex; gap:30px; align-items:center; }
 .primary-button { display:inline-flex; gap:30px; align-items:center; padding:15px 22px; border-radius:3px; font-size:11px; color:var(--primary-foreground); background:var(--primary); font-weight:550; }
 .primary-button:hover { background:var(--foreground); }
