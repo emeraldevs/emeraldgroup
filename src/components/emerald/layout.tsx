@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { ArrowUpRight, ChevronDown, Globe2, Menu, X, ArrowRight } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useLanguage } from './language';
 export function Mark({ small = false }: { small?: boolean }) {
   return <svg className={small ? 'brand-symbol small' : 'brand-symbol'} viewBox="0 0 40 44" fill="none" aria-hidden="true"><path d="M20 2 37 12v20L20 42 3 32V12L20 2Z" stroke="currentColor" strokeWidth="1.4"/><path d="m20 9 11 6.5v13L20 35l-11-6.5v-13L20 9Z" stroke="currentColor" strokeWidth="1.4"/><path d="m9 15.5 11 6.6 11-6.6M20 22v13M3 12l6 3.5M37 12l-6 3.5" stroke="currentColor" strokeWidth="1.4"/></svg>;
@@ -28,11 +28,73 @@ export function Footer() {
 }
 export function Contact() {
   const { t } = useLanguage();
-  return <section id="contact" className="contact-section"><div><span className="eyebrow">{t.contact}</span><h2>{t.contactTitle}</h2></div><div><p>{t.contactDescription}</p><span className="contact-pending">{t.contactPending}</span></div></section>;
+  return <section id="contact" className="contact-section" data-reveal><div><span className="eyebrow">{t.contact}</span><h2>{t.contactTitle}</h2></div><div><p>{t.contactDescription}</p><span className="contact-pending">{t.contactPending}</span></div></section>;
 }
 
 export function Welcome() {
   const { t, language, setLanguage, intro, enter } = useLanguage();
   if (!intro) return null;
   return <div className="welcome-dock" aria-label={t.welcome}><div><span>{t.welcome}</span><small>{t.select}</small></div><div className="welcome-choices">{(['en', 'pt'] as const).map(value => <button key={value} aria-pressed={language === value} lang={value} onClick={() => setLanguage(value)}>{value === 'en' ? 'ENGLISH' : 'PORTUGUÊS'}</button>)}</div><button className="enter-button" onClick={enter}>{t.enter}<ArrowRight size={15}/></button></div>;
+}
+
+export function SiteEffects({ children }: { children: ReactNode }) {
+  useEffect(() => {
+    const root = document.documentElement;
+    let frame = 0;
+    const pointer = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+
+    const updatePointer = () => {
+      root.style.setProperty('--cursor-x', `${pointer.x}px`);
+      root.style.setProperty('--cursor-y', `${pointer.y}px`);
+      document.querySelectorAll<HTMLElement>('[data-parallax]').forEach((element) => {
+        const bounds = element.getBoundingClientRect();
+        const x = (pointer.x - (bounds.left + bounds.width / 2)) / bounds.width;
+        const y = (pointer.y - (bounds.top + bounds.height / 2)) / bounds.height;
+        element.style.setProperty('--parallax-x', `${Math.max(-1, Math.min(1, x)) * 7}px`);
+        element.style.setProperty('--parallax-y', `${Math.max(-1, Math.min(1, y)) * 7}px`);
+      });
+      frame = 0;
+    };
+
+    const onPointerMove = (event: PointerEvent) => {
+      pointer.x = event.clientX;
+      pointer.y = event.clientY;
+      root.classList.add('pointer-active');
+      if (!frame) frame = requestAnimationFrame(updatePointer);
+    };
+    const onPointerLeave = () => root.classList.remove('pointer-active');
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = max > 0 ? window.scrollY / max : 0;
+      root.style.setProperty('--scroll-progress', `${progress}`);
+    };
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-revealed');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px' });
+
+    document.querySelectorAll('[data-reveal]').forEach((element) => observer.observe(element));
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    document.documentElement.addEventListener('pointerleave', onPointerLeave);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('pointermove', onPointerMove);
+      document.documentElement.removeEventListener('pointerleave', onPointerLeave);
+      window.removeEventListener('scroll', onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  return <>
+    <div className="cursor-spotlight" aria-hidden="true"/>
+    <div className="scroll-progress" aria-hidden="true"/>
+    {children}
+  </>;
 }

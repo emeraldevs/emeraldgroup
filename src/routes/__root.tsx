@@ -12,7 +12,7 @@ import { type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { LanguageProvider } from "@/components/emerald/language";
-import { Header, Footer } from "@/components/emerald/layout";
+import { Header, Footer, SiteEffects } from "@/components/emerald/layout";
 
 function NotFoundComponent() {
   return (
@@ -122,7 +122,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <LanguageProvider><Header /><Outlet /><Footer /></LanguageProvider>
+      <LanguageProvider><SiteEffects><Header /><Outlet /><Footer /></SiteEffects></LanguageProvider>
     </QueryClientProvider>
   );
 }
