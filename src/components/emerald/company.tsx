@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowUpRight, ChevronLeft, ChevronRight, Maximize2, Minimize
 import { useLanguage } from './language';
 import { Contact, Welcome } from './layout';
 import { experienceContent, layers, resolveLayer, type CompanyKind } from './experience-content';
+import { CompanyShowcase } from './showcase';
 const ImmersiveScene=lazy(() => import('./immersive-scene'));
 export function Company({ company }: { company: CompanyKind }) {
   const { t, language }=useLanguage();
@@ -37,6 +38,7 @@ export function Company({ company }: { company: CompanyKind }) {
       </div>
     </div>
     <section className="universe-navigation" aria-label={e.explore} data-reveal><div className="navigation-caption"><span className="eyebrow">{e.explore}</span><span className="micro-label">EMERALD {company.toUpperCase()}</span></div><div className="universe-layer-buttons">{layers.map((value,i) => <button key={value} data-parallax aria-pressed={layer===value} onClick={() => select(i)}><span>0{i+1}</span><strong>{data.titles[i]}</strong><ArrowUpRight size={17}/></button>)}</div></section>
+    <CompanyShowcase company={company}/>
     <div className="universe-welcome"><Welcome/></div>
     <section className="universe-statement" data-reveal><span className="eyebrow">{health ? t.healthLabel : t.systemsLabel}</span><h2>{health ? t.healthHeadline.join('\n') : t.systemsHeadline.join('\n')}</h2><p>{health ? t.healthDescription : t.systemsDescription}</p>
       {health && <div className="health-metrics" aria-label={t.healthClientCount}>

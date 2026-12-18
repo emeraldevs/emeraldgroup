@@ -3,6 +3,7 @@ import { lazy, Suspense } from 'react';
 import { ArrowRight, ArrowUpRight, ArrowDown, Plus, Activity, Layers3 } from 'lucide-react';
 import { useLanguage } from '@/components/emerald/language';
 import { Contact, Welcome } from '@/components/emerald/layout';
+import { HomeExploration } from '@/components/emerald/showcase';
 const Scene = lazy(() => import('@/components/emerald/scene'));
 export const Route = createFileRoute('/')({
   head: () => ({ meta: [
@@ -30,6 +31,7 @@ function Index() {
       <p className="section-intro">{t.ecosystemDescription}</p>
       <div className="company-grid">{(['health','systems'] as const).map((company, index) => <Link to={company === 'health' ? '/health' : '/systems'} className={`company-card card-${company}`} data-parallax key={company}><div className="company-card-top"><span className="company-icon">{company === 'health' ? <Activity size={24}/> : <Layers3 size={24}/>}</span><span className="card-index">0{index+1}</span><ArrowUpRight className="card-arrow" size={21}/></div><div className="card-content"><span className="micro-label">{company === 'health' ? t.healthLabel : t.systemsLabel}</span><h3>EMERALD <span>{company.toUpperCase()}</span></h3><p>{company === 'health' ? t.healthDescription : t.systemsDescription}</p></div><div className="card-link">{company === 'health' ? t.enterHealth : t.enterSystems}<ArrowRight size={16}/></div><div className="card-orbit" aria-hidden="true"/></Link>)}</div>
     </section>
+    <HomeExploration/>
     <section id="vision" className="vision-section" data-reveal><div><span className="eyebrow">{t.visionTag}</span><h2>{t.visionTitle}</h2></div><div><p>{t.visionDescription}</p><div className="pillars">{t.pillars.map((pillar,index) => <div key={pillar} data-parallax><span>0{index+1}</span>{pillar}<Plus size={14}/></div>)}</div></div></section>
     <Contact/>
   </main>;

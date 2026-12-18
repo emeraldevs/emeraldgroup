@@ -7,12 +7,13 @@ export function Mark({ small = false }: { small?: boolean }) {
 }
 export function Header() {
   const { language, setLanguage, t } = useLanguage();
+  const exploration = t.exploration;
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState(false);
   return <header className="site-header">
     <Link to="/" className="brand" aria-label="Emerald Group"><Mark /><span>EMERALD<span className="brand-sub">GROUP</span></span></Link>
     <nav aria-label={language === 'en' ? 'Main navigation' : 'Navegação principal'} className={menu ? 'main-nav nav-open' : 'main-nav'} onClick={() => setMenu(false)}>
-      <Link to="/">{t.group}</Link><Link to="/" hash="ecosystem">{t.ecosystem}</Link><Link to="/" hash="vision">{t.vision}</Link>
+      <Link to="/">{t.group}</Link><Link to="/" hash="ecosystem">{t.ecosystem}</Link><Link to="/" hash="showcases">{exploration.demosNav}</Link><Link to="/" hash="method">{exploration.methodNav}</Link><Link to="/" hash="vision">{t.vision}</Link>
     </nav>
     <div className="header-actions">
       <div className="language-control"><button className="language-toggle" aria-label={t.language} aria-expanded={open} onClick={() => setOpen(!open)}><Globe2 size={14}/><span>{language.toUpperCase()}</span><ChevronDown size={11}/></button>
@@ -40,6 +41,7 @@ export function Welcome() {
 export function SiteEffects({ children }: { children: ReactNode }) {
   useEffect(() => {
     const root = document.documentElement;
+    root.classList.add('has-reveal');
     let frame = 0;
     const pointer = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
 
@@ -68,27 +70,45 @@ export function SiteEffects({ children }: { children: ReactNode }) {
       const progress = max > 0 ? window.scrollY / max : 0;
       root.style.setProperty('--scroll-progress', `${progress}`);
     };
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-revealed');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px' });
+    let revealObserver: IntersectionObserver | null = null;
+    if ('IntersectionObserver' in window) {
+      revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-revealed');
+            revealObserver?.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -40px' });
+    }
 
-    document.querySelectorAll('[data-reveal]').forEach((element) => observer.observe(element));
+    const observeRevealElements = (node: Node) => {
+      if (!(node instanceof HTMLElement)) return;
+      if (node.matches('[data-reveal]')) revealObserver?.observe(node);
+      node.querySelectorAll('[data-reveal]').forEach((element) => revealObserver?.observe(element));
+      if (!revealObserver) {
+        if (node.matches('[data-reveal]')) node.classList.add('is-revealed');
+        node.querySelectorAll('[data-reveal]').forEach((element) => element.classList.add('is-revealed'));
+      }
+    };
+    document.querySelectorAll('[data-reveal]').forEach((element) => revealObserver?.observe(element));
+    const mutationObserver = new MutationObserver((records) => {
+      records.forEach((record) => record.addedNodes.forEach(observeRevealElements));
+    });
+    mutationObserver.observe(document.body, { childList: true, subtree: true });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     document.documentElement.addEventListener('pointerleave', onPointerLeave);
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
 
     return () => {
-      observer.disconnect();
+      revealObserver?.disconnect();
+      mutationObserver.disconnect();
       window.removeEventListener('pointermove', onPointerMove);
       document.documentElement.removeEventListener('pointerleave', onPointerLeave);
       window.removeEventListener('scroll', onScroll);
       if (frame) cancelAnimationFrame(frame);
+      root.classList.remove('has-reveal');
     };
   }, []);
 
