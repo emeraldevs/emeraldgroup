@@ -25,7 +25,15 @@ export function Company({ company }: { company: CompanyKind }) {
     </section>
     <div ref={stage} className={`universe-stage universe-${company}`} data-testid="universe-stage" {...(ready ? {'data-scene-ready':'true'} : {})}>
       <div className="universe-canvas"><ClientOnly fallback={<div className="universe-loading">{e.loading}</div>}><Suspense fallback={<div className="universe-loading">{e.loading}</div>}><ImmersiveScene company={company} layer={layer} paused={paused} reset={reset} ready={() => setReady(true)}/></Suspense></ClientOnly></div>
-      <div className="universe-overlay"><div className="universe-status"><i className="status-dot"/>{data.name}<span>0{index+1} / 03</span></div><div className="universe-crosshair" aria-hidden="true">+</div>
+      <div className="universe-overlay">
+      <div className="universe-scanline" aria-hidden="true"/>
+      <div className="universe-status"><i className="status-dot"/>{data.name}<span>0{index+1} / 03</span></div>
+      <div className="universe-coordinate top-left" aria-hidden="true">SYS // {company === 'health' ? 'CARE-01' : 'ENGINE-01'}<span>LIVE MODEL</span></div>
+      {health ? <div className="universe-coordinate bottom-right health-client-signal" aria-label={t.healthClientCount}>
+        <span className="health-client-dot"/>
+        <span className="health-client-copy">{t.healthClientCount}<small>05+ / 300+</small></span>
+      </div> : <div className="universe-coordinate bottom-right" aria-hidden="true">{layer.toUpperCase()}<span>{paused ? 'HOLD' : 'ACTIVE'}</span></div>}
+      <div className="universe-crosshair" aria-hidden="true">+</div>
       <div className="universe-panel" role="region" aria-label={e.selected} aria-live="polite"><span className="micro-label">{e.selected} / 0{index+1}</span><h2>{data.titles[index]}</h2><p>{data.descriptions[index]}</p><div className="universe-tags">{data.tags[index]?.map(tag => <span key={tag}>{tag}</span>)}</div><div className="layer-arrows"><button aria-label={e.previous} onClick={() => select(index-1)}><ChevronLeft size={16}/></button><button aria-label={e.next} onClick={() => select(index+1)}><ChevronRight size={16}/></button></div></div>
       <div className="universe-tools"><button aria-label={paused ? t.resume : t.pause} onClick={() => setPaused(!paused)}>{paused ? <Play size={15}/> : <Pause size={15}/>}</button><button aria-label={e.reset} onClick={() => {setReady(false);setReset(reset+1);}}><RotateCcw size={15}/></button><button aria-label={fullscreen ? e.exit : e.full} onClick={() => void toggleFullscreen()}>{fullscreen ? <Minimize2 size={15}/> : <Maximize2 size={15}/>}</button></div>
       <div className="universe-hint"><MoveUpRight size={13}/>{e.drag}</div><div className="universe-disclaimer">{e.illustrative}</div>

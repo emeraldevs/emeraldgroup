@@ -25,6 +25,37 @@ function Architecture({ layer, accent }: { layer: Layer; accent: string }) {
     {[2.1,3.15].map((r,i) => <mesh key={r} rotation={[Math.PI/2,i*.3,0]} position={[0,-1.9+i*.1,0]}><torusGeometry args={[r,.008,4,100]}/><meshBasicMaterial color={accent} transparent opacity={.35}/></mesh>)}
   </group>;
 }
+function HolographicScan({ company, accent, paused }: { company: CompanyKind; accent: string; paused: boolean }) {
+  const scan = useRef<THREE.Mesh>(null);
+  const rings = useRef<THREE.Group>(null);
+  const time = useRef(0);
+  useFrame((_, delta) => {
+    if (!paused) time.current += Math.min(delta, 0.05);
+    if (scan.current) {
+      scan.current.position.y = -2 + ((time.current * 0.9) % 4);
+      (scan.current.material as THREE.MeshBasicMaterial).opacity = 0.12 + Math.sin(time.current * 4) * 0.04;
+    }
+    if (rings.current) rings.current.rotation.z += paused ? 0 : Math.min(delta, 0.05) * 0.08;
+  });
+  return <>
+    <mesh ref={scan} rotation={[-Math.PI / 2, 0, 0]} position={[0, -2, 0]}>
+      <planeGeometry args={[12, 12]} />
+      <meshBasicMaterial color={accent} transparent opacity={0.12} depthWrite={false} />
+    </mesh>
+    <group ref={rings} position={[0, 0.1, 0]}>
+      {[3.2, 3.75, 4.3].map((radius, i) => (
+        <mesh key={radius} rotation={[Math.PI / 2, i * 0.18, i * 0.35]}>
+          <torusGeometry args={[radius, 0.006, 4, 160]} />
+          <meshBasicMaterial color={accent} transparent opacity={0.18 - i * 0.035} />
+        </mesh>
+      ))}
+    </group>
+    <mesh position={[0, 0, -4.8]} rotation={[0, 0, company === 'health' ? 0 : Math.PI / 4]}>
+      <ringGeometry args={[3.5, 3.52, 128]} />
+      <meshBasicMaterial color={accent} transparent opacity={0.12} side={THREE.DoubleSide} />
+    </mesh>
+  </>;
+}
 function World({ company, layer, paused, ready }: { company: CompanyKind; layer: Layer; paused: boolean; ready: () => void }) {
   const group=useRef<THREE.Group>(null);
   const particles=useRef<THREE.Points>(null);
@@ -39,7 +70,7 @@ function World({ company, layer, paused, ready }: { company: CompanyKind; layer:
   useFrame((state,delta) => {
     if(!hasRendered.current && state.scene.environment){ hasRendered.current=true;ready(); }
     const dt=Math.min(delta,.05);
-    if(!paused){time.current+=dt;if(group.current){group.current.rotation.y+=dt*.045;group.current.position.y=Math.sin(time.current*.6)*.1;}if(particles.current)particles.current.rotation.y+=dt*.012;}
+    if(!paused){time.current+=dt;if(group.current){group.current.rotation.y+=dt*.045;group.current.rotation.x+=(state.pointer.y*.08-group.current.rotation.x)*dt*.8;group.current.position.x+=(state.pointer.x*.18-group.current.position.x)*dt*1.2;group.current.position.y=Math.sin(time.current*.6)*.1;}if(particles.current)particles.current.rotation.y+=dt*.012;}
     if(group.current){const target=layer==='scale' ? .9 : layer==='connect' ? 1.08 : 1;group.current.scale.lerp(new THREE.Vector3(target,target,target),1-Math.exp(-dt*4));}
   });
   return <>
@@ -47,6 +78,7 @@ function World({ company, layer, paused, ready }: { company: CompanyKind; layer:
     <Environment resolution={64}><Lightformer color={accent} intensity={3} position={[4,4,3]} scale={[5,5,1]}/><Lightformer intensity={2} position={[-4,2,2]} scale={[4,6,1]}/></Environment>
     <directionalLight position={[4,6,5]} intensity={2} color={accent} castShadow shadow-mapSize={[512,512]} shadow-normalBias={.05} shadow-camera-left={-5} shadow-camera-right={5} shadow-camera-top={5} shadow-camera-bottom={-5} shadow-camera-near={.5} shadow-camera-far={20}/>
     <group ref={group}>{company==='health' ? <Biomedical layer={layer} accent={accent}/> : <Architecture layer={layer} accent={accent}/>}</group>
+    <HolographicScan company={company} accent={accent} paused={paused} />
     <points ref={particles} geometry={cloud}><pointsMaterial size={.024} color={accent} transparent opacity={.45} depthWrite={false}/></points>
     <mesh rotation={[-Math.PI/2,0,0]} position={[0,-2.75,0]} receiveShadow><circleGeometry args={[5,64]}/><meshStandardMaterial color={company==='health' ? '#0b241c' : '#0b1929'} metalness={.7} roughness={.3}/></mesh>
     <gridHelper args={[16,32,accent,accent]} position={[0,-2.72,0]} material-transparent material-opacity={.1}/>
