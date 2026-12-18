@@ -8,7 +8,12 @@ describe('Emerald language preference', () => {
   it('keeps the interactive examples and guided journey available in both languages', () => {
     expect(Object.keys(content.pt.exploration).sort()).toEqual(Object.keys(content.en.exploration).sort());
     expect(content.pt.exploration.methodSteps).toHaveLength(content.en.exploration.methodSteps.length);
+    expect(Object.keys(content.pt.exploration.healthDemo).sort()).toEqual(Object.keys(content.en.exploration.healthDemo).sort());
     expect(content.pt.exploration.healthDemo.appointments).toHaveLength(content.en.exploration.healthDemo.appointments.length);
+    expect(content.pt.exploration.healthDemo.journeySteps).toHaveLength(content.en.exploration.healthDemo.journeySteps.length);
+    expect(content.pt.exploration.healthDemo.indicatorDayTimeline).toHaveLength(content.en.exploration.healthDemo.indicatorDayTimeline.length);
+    expect(content.pt.exploration.healthDemo.indicatorWeekTimeline).toHaveLength(content.en.exploration.healthDemo.indicatorWeekTimeline.length);
+    expect(Object.keys(content.pt.exploration.systemsDemo).sort()).toEqual(Object.keys(content.en.exploration.systemsDemo).sort());
     expect(content.pt.exploration.systemsDemo.architectureModules).toHaveLength(content.en.exploration.systemsDemo.architectureModules.length);
     expect(content.pt.exploration.systemsDemo.integrationSteps).toHaveLength(content.en.exploration.systemsDemo.integrationSteps.length);
   });

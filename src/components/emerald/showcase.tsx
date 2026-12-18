@@ -4,12 +4,17 @@ import {
   Activity,
   ArrowRight,
   ArrowUpRight,
+  CalendarDays,
   Check,
   ChevronRight,
+  CircleCheck,
   CircuitBoard,
+  Clock3,
   Database,
   Layers3,
+  MapPin,
   Network,
+  UserRound,
   Workflow,
 } from "lucide-react";
 import { content } from "./content";
@@ -19,6 +24,27 @@ import type { CompanyKind } from "./experience-content";
 type ExplorationContent = typeof content.en.exploration;
 type HealthDemoContent = ExplorationContent["healthDemo"];
 type SystemsDemoContent = ExplorationContent["systemsDemo"];
+type IndicatorMetric = "appointments" | "completed" | "followUps" | "completionRate";
+
+const indicatorTotals = {
+  day: { appointments: 18, completed: 12, followUps: 7 },
+  week: { appointments: 76, completed: 62, followUps: 44 },
+} as const;
+
+const indicatorSeries = {
+  day: {
+    appointments: [2, 4, 7, 11, 15, 18],
+    completed: [0, 1, 3, 6, 9, 12],
+    followUps: [0, 0, 1, 3, 5, 7],
+    completionRate: [0, 25, 43, 55, 60, 67],
+  },
+  week: {
+    appointments: [7, 15, 24, 34, 45, 61, 76],
+    completed: [5, 11, 19, 29, 39, 51, 62],
+    followUps: [2, 5, 10, 16, 23, 32, 44],
+    completionRate: [71, 73, 79, 85, 87, 84, 82],
+  },
+} satisfies Record<"day" | "week", Record<IndicatorMetric, number[]>>;
 
 export function JourneyRail({
   items,
@@ -299,9 +325,59 @@ function HealthDemo({ copy }: { copy: HealthDemoContent }) {
   const [selectedAppointment, setSelectedAppointment] = useState(0);
   const [journeyStep, setJourneyStep] = useState(0);
   const [period, setPeriod] = useState<"day" | "week">("day");
+  const [selectedMetric, setSelectedMetric] = useState<IndicatorMetric>("appointments");
   const activeAppointment = copy.appointments[selectedAppointment] ?? copy.appointments[0];
   const activeJourney = copy.journeySteps[journeyStep] ?? copy.journeySteps[0];
-  const indicators = period === "day" ? [18, 12, 7] : [76, 62, 44];
+  const totals = indicatorTotals[period];
+  const completionRate = Math.round((totals.completed / totals.appointments) * 100);
+  const changes = period === "day" ? copy.indicatorChangesDay : copy.indicatorChangesWeek;
+  const activeSeries = indicatorSeries[period][selectedMetric];
+  const chartMaximum = selectedMetric === "completionRate" ? 100 : period === "day" ? 20 : 80;
+  const chartPoints = activeSeries.map((value, index) => ({
+    x: 24 + (index * 592) / (activeSeries.length - 1),
+    y: 126 - (value / chartMaximum) * 104,
+  }));
+  const chartLine = chartPoints.map(({ x, y }) => `${x},${y}`).join(" ");
+  const chartArea = `24,126 ${chartLine} 616,126`;
+  const currentMetricValue =
+    selectedMetric === "completionRate" ? completionRate : totals[selectedMetric];
+  const metricCards = [
+    {
+      key: "appointments" as const,
+      label: copy.indicatorLabels[0] ?? "",
+      value: totals.appointments,
+      change: changes[0] ?? "",
+      Icon: CalendarDays,
+    },
+    {
+      key: "completed" as const,
+      label: copy.indicatorLabels[1] ?? "",
+      value: totals.completed,
+      change: changes[1] ?? "",
+      Icon: CircleCheck,
+    },
+    {
+      key: "followUps" as const,
+      label: copy.indicatorLabels[2] ?? "",
+      value: totals.followUps,
+      change: changes[2] ?? "",
+      Icon: Clock3,
+    },
+    {
+      key: "completionRate" as const,
+      label: copy.indicatorCompletionRateLabel,
+      value: completionRate,
+      change: changes[3] ?? "",
+      Icon: Activity,
+    },
+  ];
+  const selectedMetricLabel =
+    metricCards.find((metric) => metric.key === selectedMetric)?.label ??
+    copy.indicatorCompletionRateLabel;
+  const timeline = period === "day" ? copy.indicatorDayTimeline : copy.indicatorWeekTimeline;
+  const chartSummary = activeSeries
+    .map((value, index) => `${timeline[index] ?? ""} ${value}`)
+    .join(", ");
 
   return (
     <section id="showcase" className="company-demo health-demo" data-reveal>
@@ -313,7 +389,8 @@ function HealthDemo({ copy }: { copy: HealthDemoContent }) {
         </div>
         <div className="demo-live-mark">
           <i className="status-dot" />
-          SANDBOX / 01
+          <span>{copy.workspaceLabel}</span>
+          <span className="demo-state-tag">{copy.workspaceState}</span>
         </div>
       </div>
       <div className="demo-console">
@@ -335,48 +412,71 @@ function HealthDemo({ copy }: { copy: HealthDemoContent }) {
                   </button>
                 </div>
               </div>
-              <div className="appointment-list">
-                {copy.appointments.map((appointment, index) => (
-                  <button
-                    key={appointment.time}
-                    className={
-                      selectedAppointment === index
-                        ? "appointment-row is-selected"
-                        : "appointment-row"
-                    }
-                    aria-pressed={selectedAppointment === index}
-                    onClick={() => setSelectedAppointment(index)}
-                  >
-                    <time>
-                      {day === "today"
-                        ? appointment.time
-                        : `${String(Number(appointment.time.slice(0, 2)) + 1).padStart(2, "0")}${appointment.time.slice(2)}`}
-                    </time>
-                    <span>
-                      <strong>{appointment.name}</strong>
-                      <small>{appointment.type}</small>
-                    </span>
-                    <span className="appointment-status">
-                      <i />
-                      {appointment.status}
-                    </span>
-                    <ArrowUpRight size={14} />
-                  </button>
-                ))}
+              <div className="health-agenda-layout">
+                <div className="appointment-list">
+                  {copy.appointments.map((appointment, index) => (
+                    <button
+                      key={appointment.time}
+                      className={
+                        selectedAppointment === index
+                          ? "appointment-row is-selected"
+                          : "appointment-row"
+                      }
+                      aria-pressed={selectedAppointment === index}
+                      onClick={() => setSelectedAppointment(index)}
+                    >
+                      <time>
+                        {day === "today"
+                          ? appointment.time
+                          : `${String(Number(appointment.time.slice(0, 2)) + 1).padStart(2, "0")}${appointment.time.slice(2)}`}
+                      </time>
+                      <span>
+                        <strong>{appointment.name}</strong>
+                        <small>{appointment.type}</small>
+                      </span>
+                      <span className="appointment-status">
+                        <i />
+                        {appointment.status}
+                      </span>
+                      <ArrowUpRight size={14} />
+                    </button>
+                  ))}
+                </div>
+                {activeAppointment && (
+                  <aside className="appointment-detail" aria-live="polite">
+                    <div className="appointment-detail-heading">
+                      <span className="micro-label">{copy.appointmentDetailsTitle}</span>
+                      <span className="appointment-status">
+                        <i />
+                        {activeAppointment.status}
+                      </span>
+                    </div>
+                    <h4>{activeAppointment.name}</h4>
+                    <p>{activeAppointment.type}</p>
+                    <dl>
+                      <div>
+                        <dt><UserRound size={14} />{copy.appointmentProfessionalLabel}</dt>
+                        <dd>{activeAppointment.professional}</dd>
+                      </div>
+                      <div>
+                        <dt><MapPin size={14} />{copy.appointmentLocationLabel}</dt>
+                        <dd>{activeAppointment.location}</dd>
+                      </div>
+                      <div>
+                        <dt><Clock3 size={14} />{copy.appointmentDurationLabel}</dt>
+                        <dd>{activeAppointment.duration}</dd>
+                      </div>
+                    </dl>
+                  </aside>
+                )}
               </div>
-              {activeAppointment && (
-                <p className="demo-feedback" aria-live="polite">
-                  <Check size={14} />
-                  {activeAppointment.name} · {activeAppointment.type} · {activeAppointment.status}
-                </p>
-              )}
             </div>
           )}
           {tab === "journey" && activeJourney && (
             <div className="journey-demo-panel">
               <div className="demo-panel-title">
                 <div>
-                  <span className="micro-label">CARE PATH / 0{journeyStep + 1}</span>
+                  <span className="micro-label">{copy.journeyStageLabel} / 0{journeyStep + 1}</span>
                   <h3>{copy.journeyTitle}</h3>
                 </div>
                 <span className="demo-index">0{journeyStep + 1} / 04</span>
@@ -395,9 +495,22 @@ function HealthDemo({ copy }: { copy: HealthDemoContent }) {
                 ))}
               </div>
               <div className="care-path-detail" aria-live="polite">
-                <span>STEP 0{journeyStep + 1}</span>
+                <div className="care-path-detail-heading">
+                  <span>{copy.journeyStageLabel} 0{journeyStep + 1}</span>
+                  <span>{journeyStep + 1} / {copy.journeySteps.length}</span>
+                </div>
                 <h3>{activeJourney.title}</h3>
                 <p>{activeJourney.copy}</p>
+                <div className="care-path-meta">
+                  <div>
+                    <span>{copy.journeyOwnerLabel}</span>
+                    <strong>{activeJourney.owner}</strong>
+                  </div>
+                  <div>
+                    <span>{copy.journeyTimingLabel}</span>
+                    <strong>{activeJourney.timing}</strong>
+                  </div>
+                </div>
               </div>
             </div>
           )}
@@ -405,7 +518,7 @@ function HealthDemo({ copy }: { copy: HealthDemoContent }) {
             <div className="indicator-panel">
               <div className="demo-panel-title">
                 <div>
-                  <span className="micro-label">SERVICE VIEW / DEMO</span>
+                  <span className="micro-label">{copy.indicatorSectionLabel}</span>
                   <h3>{copy.indicatorTitle}</h3>
                 </div>
                 <div className="segmented-control">
@@ -417,18 +530,82 @@ function HealthDemo({ copy }: { copy: HealthDemoContent }) {
                   </button>
                 </div>
               </div>
-              <div className="indicator-bars">
-                {copy.indicatorLabels.map((label, index) => (
-                  <div className="indicator-bar" key={label}>
-                    <div className="indicator-value">
-                      <span>{period === "day" ? [18, 12, 7][index] : [76, 62, 44][index]}</span>
-                      <small>{label}</small>
-                    </div>
-                    <div className="bar-track">
-                      <i style={{ height: `${indicators[index]}%` }} />
-                    </div>
-                  </div>
+              <div className="indicator-kpis">
+                {metricCards.map(({ key, label, value, change, Icon }) => (
+                  <button
+                    className="indicator-kpi"
+                    data-metric={key}
+                    key={key}
+                    aria-pressed={selectedMetric === key}
+                    onClick={() => setSelectedMetric(key)}
+                  >
+                    <span className="indicator-kpi-label"><Icon size={16} />{label}</span>
+                    <strong>{value}{key === "completionRate" ? "%" : ""}</strong>
+                    <span className="indicator-kpi-change">
+                      <ArrowUpRight size={13} />{change}<small>{copy.indicatorCompareLabel}</small>
+                    </span>
+                  </button>
                 ))}
+              </div>
+              <div className="indicator-analysis">
+                <section className="indicator-chart-card" data-metric={selectedMetric}>
+                  <div className="indicator-chart-heading">
+                    <div>
+                      <span className="micro-label">{copy.indicatorTrendTitle}</span>
+                      <h4>{selectedMetricLabel}</h4>
+                    </div>
+                    <span className="indicator-chart-total">
+                      {currentMetricValue}{selectedMetric === "completionRate" ? "%" : ""}
+                    </span>
+                  </div>
+                  <p className="indicator-chart-help">{copy.indicatorTrendHelp}</p>
+                  <svg
+                    className="indicator-chart"
+                    viewBox="0 0 640 142"
+                    preserveAspectRatio="none"
+                    role="img"
+                    aria-label={`${selectedMetricLabel}: ${currentMetricValue}${selectedMetric === "completionRate" ? "%" : ""}. ${chartSummary}`}
+                  >
+                    {[22, 56, 90, 124].map((y) => (
+                      <line key={y} x1="24" x2="616" y1={y} y2={y} className="indicator-gridline" />
+                    ))}
+                    <polygon points={chartArea} className="indicator-chart-area" />
+                    <polyline points={chartLine} className="indicator-chart-line" />
+                    {chartPoints.map(({ x, y }) => (
+                      <circle key={`${x}-${y}`} cx={x} cy={y} r="3.5" className="indicator-chart-point" />
+                    ))}
+                  </svg>
+                  <div className="indicator-timeline">
+                    {timeline.map((label) => <span key={label}>{label}</span>)}
+                  </div>
+                  <p className="indicator-data-note">{copy.indicatorDataNote}</p>
+                </section>
+                <aside className="indicator-workflow-card">
+                  <div>
+                    <span className="micro-label">{copy.indicatorWorkflowTitle}</span>
+                    <strong>{completionRate}%</strong>
+                  </div>
+                  <div
+                    className="indicator-progress"
+                    role="progressbar"
+                    aria-label={copy.indicatorCompletionRateLabel}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={completionRate}
+                  >
+                    <span style={{ width: `${completionRate}%` }} />
+                  </div>
+                  <p>{totals.completed} {copy.indicatorCompletedNote} {copy.indicatorOfLabel} {totals.appointments}</p>
+                  <div className="indicator-workflow-row">
+                    <span><i className="workflow-complete-dot" />{copy.indicatorLabels[1]}</span>
+                    <strong>{totals.completed}</strong>
+                  </div>
+                  <div className="indicator-workflow-row">
+                    <span><i className="workflow-open-dot" />{copy.indicatorPendingLabel}</span>
+                    <strong>{totals.appointments - totals.completed}</strong>
+                  </div>
+                  <small>{copy.indicatorPendingNote}</small>
+                </aside>
               </div>
             </div>
           )}
@@ -469,10 +646,13 @@ function SystemsDemo({ copy }: { copy: SystemsDemoContent }) {
   const [module, setModule] = useState(0);
   const [flowStep, setFlowStep] = useState(0);
   const [automation, setAutomation] = useState(true);
+  const [automationVolume, setAutomationVolume] = useState(60);
   const [load, setLoad] = useState(40);
   const activeModule = copy.architectureModules[module] ?? copy.architectureModules[0];
   const activeFlow = copy.integrationSteps[flowStep] ?? copy.integrationSteps[0];
   const serviceUnits = Math.max(1, Math.ceil(load / 20));
+  const routedRequests = automation ? Math.round(automationVolume * 0.8) : 0;
+  const requestsForReview = automationVolume - routedRequests;
 
   return (
     <section id="showcase" className="company-demo systems-demo" data-reveal>
@@ -484,7 +664,8 @@ function SystemsDemo({ copy }: { copy: SystemsDemoContent }) {
         </div>
         <div className="demo-live-mark">
           <i className="status-dot" />
-          SANDBOX / 02
+          <span>{copy.workspaceLabel}</span>
+          <span className="demo-state-tag">{copy.workspaceState}</span>
         </div>
       </div>
       <div className="demo-console">
@@ -494,7 +675,7 @@ function SystemsDemo({ copy }: { copy: SystemsDemoContent }) {
             <div className="architecture-panel">
               <div className="demo-panel-title">
                 <div>
-                  <span className="micro-label">SYSTEM BLUEPRINT / DEMO</span>
+                  <span className="micro-label">{copy.architecturePanelLabel} / {copy.workspaceState}</span>
                   <h3>{copy.architectureTitle}</h3>
                 </div>
                 <span className="demo-index">0{module + 1} / 04</span>
@@ -517,12 +698,12 @@ function SystemsDemo({ copy }: { copy: SystemsDemoContent }) {
                   <div className="architecture-icon">
                     <Layers3 size={23} />
                   </div>
-                  <span className="micro-label">MODULE 0{module + 1}</span>
+                  <span className="micro-label">{copy.moduleLabel} 0{module + 1}</span>
                   <h3>{activeModule.title}</h3>
                   <p>{activeModule.copy}</p>
                   <div className="module-status">
                     <i />
-                    CONNECTED IN MODEL
+                    {copy.moduleConnectedLabel}
                   </div>
                 </div>
               </div>
@@ -532,7 +713,7 @@ function SystemsDemo({ copy }: { copy: SystemsDemoContent }) {
             <div className="integration-panel">
               <div className="demo-panel-title">
                 <div>
-                  <span className="micro-label">EVENT ROUTING / DEMO</span>
+                  <span className="micro-label">{copy.integrationPanelLabel} / {copy.workspaceState}</span>
                   <h3>{copy.integrationTitle}</h3>
                 </div>
                 <span className="demo-index">0{flowStep + 1} / 04</span>
@@ -554,11 +735,11 @@ function SystemsDemo({ copy }: { copy: SystemsDemoContent }) {
               <div className="integration-detail" aria-live="polite">
                 <Network size={20} />
                 <div>
-                  <span className="micro-label">FLOW EVENT / 0{flowStep + 1}</span>
+                  <span className="micro-label">{copy.integrationEventLabel} / 0{flowStep + 1}</span>
                   <h3>{activeFlow.title}</h3>
                   <p>{activeFlow.copy}</p>
                 </div>
-                <span className="event-status">SIMULATED</span>
+                <span className="event-status">{copy.integrationEventState}</span>
               </div>
             </div>
           )}
@@ -566,10 +747,10 @@ function SystemsDemo({ copy }: { copy: SystemsDemoContent }) {
             <div className="automation-panel">
               <div className="demo-panel-title">
                 <div>
-                  <span className="micro-label">RULE ENGINE / DEMO</span>
+                  <span className="micro-label">{copy.automationPanelLabel} / {copy.workspaceState}</span>
                   <h3>{copy.automationTitle}</h3>
                 </div>
-                <span className="demo-index">RULE 01</span>
+                <span className="demo-index">{copy.automationRuleLabel}</span>
               </div>
               <button
                 className="automation-toggle"
@@ -582,16 +763,42 @@ function SystemsDemo({ copy }: { copy: SystemsDemoContent }) {
                 <strong>{copy.automationLabel}</strong>
                 <small>{automation ? copy.automationOn : copy.automationOff}</small>
               </button>
+              <div className="automation-volume-control">
+                <label htmlFor="example-automation-volume">
+                  <span>{copy.automationVolumeLabel}</span>
+                  <strong>{automationVolume} {copy.automationRequestsUnit}</strong>
+                </label>
+                <input
+                  id="example-automation-volume"
+                  type="range"
+                  min="30"
+                  max="120"
+                  step="30"
+                  value={automationVolume}
+                  onChange={(event) => setAutomationVolume(Number(event.target.value))}
+                />
+                <p>{copy.automationVolumeNote}</p>
+              </div>
               <div
                 className={`automation-result ${automation ? "is-active" : ""}`}
                 aria-live="polite"
               >
-                <span className="automation-source">INCOMING REQUEST</span>
-                <ArrowRight size={17} />
-                <div className="automation-destination">
-                  <Check size={15} />
-                  {automation ? copy.automationAfter : copy.automationBefore}
+                <div className="automation-result-summary">
+                  <div>
+                    <span>{copy.automationVolumeLabel}</span>
+                    <strong>{automationVolume}</strong>
+                  </div>
+                  <ArrowRight size={17} />
+                  <div>
+                    <span>{copy.automationRoutedLabel}</span>
+                    <strong>{routedRequests}</strong>
+                  </div>
+                  <div>
+                    <span>{copy.automationReviewLabel}</span>
+                    <strong>{requestsForReview}</strong>
+                  </div>
                 </div>
+                <p>{automation ? copy.automationAfter : copy.automationBefore}</p>
               </div>
             </div>
           )}
@@ -599,10 +806,10 @@ function SystemsDemo({ copy }: { copy: SystemsDemoContent }) {
             <div className="scale-panel">
               <div className="demo-panel-title">
                 <div>
-                  <span className="micro-label">LOAD MODEL / SIMULATED</span>
+                  <span className="micro-label">{copy.scalePanelLabel} / {copy.workspaceState}</span>
                   <h3>{copy.scaleTitle}</h3>
                 </div>
-                <span className="demo-index">TEST / 0{serviceUnits}</span>
+                <span className="demo-index">{copy.scaleTestLabel} / 0{serviceUnits}</span>
               </div>
               <div className="scale-layout">
                 <div className="scale-control">
@@ -628,10 +835,30 @@ function SystemsDemo({ copy }: { copy: SystemsDemoContent }) {
                 <div className="scale-output">
                   <span className="micro-label">{copy.scaleNodes}</span>
                   <strong>{serviceUnits.toString().padStart(2, "0")}</strong>
-                  <div className="scale-units">
-                    {Array.from({ length: 5 }, (_, index) => (
-                      <i key={index} className={index < serviceUnits ? "is-active" : ""} />
-                    ))}
+                  <div className="scale-node-grid" aria-label={copy.scaleActiveUnitsLabel}>
+                    {Array.from({ length: 5 }, (_, index) => {
+                      const active = index < serviceUnits;
+                      return (
+                        <div className={active ? "scale-node is-active" : "scale-node"} key={index}>
+                          <i />
+                          <span>UNIT-0{index + 1}</span>
+                          <strong>{active ? copy.scaleUnitActive : copy.scaleUnitStandby}</strong>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div className="scale-capacity-summary">
+                    <div>
+                      <span>{copy.scaleDemandLabel}</span>
+                      <strong>{load}%</strong>
+                    </div>
+                    <div className="scale-capacity-track" role="progressbar" aria-label={copy.scaleDemandLabel} aria-valuemin={0} aria-valuemax={100} aria-valuenow={load}>
+                      <span style={{ width: `${load}%` }} />
+                    </div>
+                    <div className="scale-capacity-stats">
+                      <span>{copy.scaleActiveUnitsLabel}<strong>{serviceUnits} / 5</strong></span>
+                      <span>{copy.scaleHeadroomLabel}<strong>{100 - load}%</strong></span>
+                    </div>
                   </div>
                   <p>{copy.scaleNote}</p>
                 </div>
